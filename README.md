@@ -1,5 +1,30 @@
 # Applied Intelligence Benchmarks
 
+## Experiment 02 — Can clean confidence calibration survive image corruption?
+
+[Full protocol, results, uncertainty and limitations](RESEARCH_DIGITS.md) · [Frozen empirical results](digits_summary.json)
+
+A CPU-only evaluation on **1,797 real optical-digit images** with four predictor families, five stratified splits and five controlled input regimes. Training, temperature calibration, confidence-threshold selection and evaluation use disjoint data within each split. Across seven model/variant combinations, the experiment scores 63,000 ten-class probability vectors (repeated test placements and corruptions, not independent images).
+
+| RBF SVC | Clean | One-pixel translation |
+| --- | ---: | ---: |
+| Accuracy | 98.94% | 15.83% |
+| NLL, raw | 0.0974 | 2.5601 |
+| NLL, clean-calibrated | 0.0527 | 5.8288 |
+| Coverage, clean-calibrated threshold | 78.22% | 2.11% |
+
+Clean calibration helps in-distribution confidence but is not robust to severe controlled input corruption. Thresholding often abstains; it does not guarantee safe accepted predictions. This is a small real-data study with artificial transformations, repeated overlapping split operations, and no LLM or frontier-model performance claim.
+
+```sh
+# Python 3.12 in a dedicated virtual environment:
+python -m pip install -r requirements-research.txt
+python -m unittest test_digits_benchmark -v
+python verify_digits.py
+python digits_benchmark.py --output reproduced_digits.json
+```
+
+Detailed results include per-split probability calibration, proper scoring rules, risk/coverage, conditional first-split paired intervals, dataset/license attribution, deterministic partition fingerprints and optional row-level probability export.
+
 **Experiment 01 — Robustness, confidence, and spurious correlations**
 
 A reproducible, model-agnostic probability-scoring experiment on independently generated classification data. This first release tests conventional statistical models; it does **not** contain local or frontier language-model results.
@@ -61,12 +86,12 @@ python benchmark.py score --seed 19001 --regime reversed --n 100 predictions.jso
 
 The scorer rejects duplicate, missing or unknown IDs and invalid probabilities. Test labels are not included in the export, but the generator and seed are public. This is a reproducibility interface, not a secret or contamination-resistant benchmark. There are no provider adapters, model downloads or API calls in this release.
 
-## Limitations
+## Experiment 01 limitations
 
-This synthetic binary-classification study is not a general measure of intelligence, novel algorithm, production performance evaluation, or benchmark of commercial products. The shift is deliberately designed to stress dependence on contextual features. There is no model-family comparison, public real-world dataset, generative reasoning benchmark, causal identification from observed data, or claim about actual language-model reliability. Such comparisons require separately specified tasks, public model configurations and independent evaluation.
+This synthetic binary-classification study is not a general measure of intelligence, novel algorithm, production performance evaluation, or benchmark of commercial products. The shift is deliberately designed to stress dependence on contextual features. Experiment 01 has no real-world dataset or comparison across different learned model families; Experiment 02, linked above, provides a separate public image-classification evaluation. Neither experiment is a generative reasoning benchmark, a causal identification study, or a claim about actual language-model reliability. Such comparisons require separately specified tasks, public model configurations and independent evaluation.
 
 Seven local regression tests passed, covering metric correctness, probability validation, split IDs, submission alignment, deterministic generation and feature isolation. The CI checks aggregate reproducibility within a small numerical tolerance for cross-platform floating-point differences.
 
-## Provenance
+## Experiment 01 provenance
 
 Original standalone generator, logistic training and probability evaluation; synthetic data only. Python standard library. MIT licensed.
